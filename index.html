@@ -511,6 +511,22 @@ section.block.active { display: block; animation: panelIn .32s ease; }
 .crs p { margin: 0; color: var(--muted); font-size: .86rem; }
 .crs a { display: inline-block; margin-top: 8px; font-size: .82rem; font-weight: 700; text-decoration: none; }
 
+/* Teaching methodology */
+.tm { margin: 0 0 34px; }
+.tm-lead { font-size: 1.05rem; margin: 0 0 18px; max-width: 70ch; }
+.tm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-bottom: 22px; }
+.tm-card { padding: 18px; border-inline-start: 7px solid var(--accent); }
+.tm-card .n { font-family: "IBM Plex Mono", monospace; font-size: .74rem; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 2px 10px; display: inline-block; margin-bottom: 8px; }
+.tm-card h4 { margin: 0 0 6px; font-family: "Changa", sans-serif; font-size: 1.02rem; line-height: 1.3; }
+.tm-card p { margin: 0; color: var(--muted); font-size: .88rem; }
+.tm-sub { margin: 0 0 8px; font-size: 1.05rem; }
+.tm-note { margin: 0 0 12px; color: var(--muted); max-width: 70ch; }
+.tm-apps { list-style: none; margin: 0 0 22px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.tm-apps li { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: .88rem; color: var(--muted); }
+.tm-apps li a { display: block; font-weight: 700; text-decoration: none; margin-bottom: 2px; }
+.tm-checks { margin: 0 0 18px; padding-inline-start: 20px; color: var(--muted); }
+.tm-part { margin: 0; font-weight: 600; }
+
 /* Services */
 .svc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
 .svc { display: flex; flex-direction: column; gap: 8px; border-inline-start: 7px solid var(--amber); }
@@ -683,6 +699,7 @@ footer { border-top: 0; }
       <h2 data-i18n="crs_h">Courses I teach</h2>
       <p data-i18n="crs_p">Undergraduate and graduate courses in industrial engineering and engineering management, from optimisation and simulation to economics and entrepreneurship.</p>
     </div>
+    <div class="tm reveal" id="teachMethod"></div>
     <div id="courseGroups"></div>
   </div>
 </section>
@@ -1243,6 +1260,7 @@ function setLang(l) {
   drawRes();
   drawCerts();
   drawCourses();
+  drawTeach();
   drawDC();
   if (typeof drawDash === "function" && document.getElementById("pubChart")) { drawDash(); drawCit(); }
 }
@@ -1434,6 +1452,52 @@ function drawCourses() {
   document.getElementById("courseGroups").innerHTML = COURSE_GROUPS.map(g => `
     <div class="crs-group"><h3>${g[L]} <span>${g.items.length} ${n}</span></h3><div class="crs-grid">${g.items.map(c => `
       <article class="card crs"><span class="ci">${c.ic}</span><div><h4>${c[L]}</h4><p>${L === "ar" ? c.dar : c.den}</p>${c.link ? `<a href="${c.link}" target="_blank" rel="noopener">${L === "ar" ? c.lar : c.len}</a>` : ""}</div></article>`).join("")}</div></div>`).join("");
+}
+
+/* ---------- Teaching methodology ---------- */
+// EDIT: statement shown at the top of the Courses section.
+const TEACH = {
+  h: { en: "Teaching methodology", ar: "منهجيتي في التدريس" },
+  lead: { en: "I teach industrial engineering through practice. Students decide, calculate, and test before they read a formula. Games and interactive tools carry most of this work.", ar: "أدرّس الهندسة الصناعية بالممارسة. يقرر الطلبة ويحسبون ويختبرون قبل أن يقرؤوا القانون. وتحمل الألعاب والأدوات التفاعلية معظم هذا العمل." },
+  steps: [
+    { t: { en: "Problem first", ar: "المشكلة أولاً" }, d: { en: "Each topic opens with a case: a steel plant with late orders, a carton factory choosing a location, a queue with idle servers. Students state the question before they learn the method.", ar: "يبدأ كل موضوع بحالة عملية: مصنع حديد تتأخر طلبياته، ومصنع كرتون يختار موقعه، وطابور تقف فيه الخوادم بلا عمل. يصوغ الطلبة السؤال قبل أن يتعلموا الطريقة." } },
+    { t: { en: "Raw data and real tools", ar: "بيانات خام وأدوات حقيقية" }, d: { en: "Students work in Excel, KNIME, and Python. They build the model, break it, and rebuild it. They do not receive a finished answer.", ar: "يعمل الطلبة في Excel وKNIME وPython. يبنون النموذج ثم يكسرونه ثم يعيدون بناءه. ولا يتسلمون إجابة جاهزة." } },
+    { t: { en: "Gamification with a learning goal", ar: "ألعاب بهدف تعليمي" }, d: { en: "Every game mechanic maps to one learning outcome. Random numbers give each student a different dataset, so copying fails. Scenarios, rounds, and consequences replace passive slides. I train faculty colleagues in these methods through workshops at An-Najah.", ar: "ترتبط كل آلية لعب بمخرج تعلّم واحد. تعطي الأرقام العشوائية كل طالب بيانات مختلفة، فيفشل النسخ. تحلّ السيناريوهات والجولات والنتائج محل الشرائح السلبية. وأدرّب زملائي من أعضاء الهيئة التدريسية على هذه الأساليب في ورش عمل في جامعة النجاح." } },
+    { t: { en: "Narrative", ar: "السرد" }, d: { en: "My Arabic book “لعبة الهندسة الصناعية في ثلاث قضايا” follows Samer, an industrial engineer. Students meet each concept as a problem Samer must solve.", ar: "يتبع كتابي «لعبة الهندسة الصناعية في ثلاث قضايا» شخصية سامر، وهو مهندس صناعي. يلتقي الطلبة بكل مفهوم على هيئة مشكلة يجب على سامر حلّها." } },
+    { t: { en: "Bilingual delivery", ar: "تقديم ثنائي اللغة" }, d: { en: "I teach and write in Arabic and English. Tools and papers carry both languages where students need them.", ar: "أدرّس وأكتب بالعربية والإنجليزية. تتوفر الأدوات والأوراق باللغتين حيث يحتاج الطلبة إليهما." } }
+  ],
+  appsH: { en: "Apps built with Claude", ar: "تطبيقات طوّرتها بمساعدة Claude" },
+  appsP: { en: "I design each tool, set the learning goal, and write the specification. Claude helps me write the code. I test every calculation against hand solutions and published results before students see the tool.", ar: "أصمم كل أداة وأحدد هدف التعلم وأكتب المواصفات. ويساعدني Claude في كتابة الشيفرة. وأختبر كل عملية حسابية مقابل الحلول اليدوية والنتائج المنشورة قبل أن يرى الطلبة الأداة." },
+  apps: [
+    { n: { en: "Industrial Engineering Interactive Lab", ar: "مختبر الهندسة الصناعية التفاعلي" }, d: { en: "Browser-based labs on GitHub Pages for industrial engineering topics.", ar: "مختبرات في المتصفح على GitHub Pages لموضوعات الهندسة الصناعية." }, u: "https://github.com/ramizassaf/industrial-engineering-lab" },
+    { n: { en: "Break-Even Location Finder", ar: "أداة تحديد الموقع بنقطة التعادل" }, d: { en: "A bilingual web app, a Python tool, and a white paper on locational break-even analysis.", ar: "تطبيق ويب ثنائي اللغة وأداة بايثون وورقة بيضاء عن تحليل التعادل المكاني." }, u: "https://github.com/ramizassaf/break-even-location-finder" },
+    { n: { en: "Piecewise-Linear Normal CDF", ar: "التقريب الخطي المجزأ للتوزيع الطبيعي التراكمي" }, d: { en: "An interactive app and a white paper on approximating the normal distribution with linear segments, with reviewer feedback.", ar: "تطبيق تفاعلي وورقة بيضاء عن تقريب التوزيع الطبيعي بقطع خطية، مع ملاحظات المحكّمين." }, u: "https://ramizassaf.github.io/normal-cdf-piecewise-linear/" },
+    { n: { en: "Random-number HTML slides", ar: "شرائح HTML بأرقام عشوائية" }, d: { en: "Slides where each run produces new numbers, used in classes and faculty workshops.", ar: "شرائح تنتج أرقاماً جديدة مع كل تشغيل، تُستخدم في المحاضرات وورش أعضاء الهيئة التدريسية." }, u: "#games" },
+    { n: { en: "CALIE 2026 lab manual", ar: "دليل مختبر CALIE 2026" }, d: { en: "A 14-week industrial engineering lab manual packaged for Moodle.", ar: "دليل مختبر للهندسة الصناعية مدته 14 أسبوعاً، مهيأ لمنصة Moodle." }, u: "https://ramizassaf.github.io/calie-2026/" }
+  ],
+  chkH: { en: "How I check the method works", ar: "كيف أتحقق من نجاح المنهجية" },
+  chk: [
+    { en: "Hand solutions match tool output for every example.", ar: "تطابق الحلول اليدوية مخرجات الأداة في كل مثال." },
+    { en: "Outside reviewers read and comment on the white papers.", ar: "يقرأ محكّمون من خارج الجامعة الأوراق البيضاء ويعلّقون عليها." },
+    { en: "Course outcomes feed the ABET assessment cycle at An-Najah.", ar: "تغذّي مخرجات المساقات دورة التقييم لاعتماد ABET في جامعة النجاح." },
+    { en: "Student work shows whether each learning goal is met.", ar: "يُظهر عمل الطلبة هل تحقق كل هدف تعلّم." }
+  ],
+  part: { en: "Your part: Run the tool. Change one input. Predict the result before you click. Explain the difference in your own words.", ar: "دورك: شغّل الأداة. غيّر مُدخلاً واحداً. توقّع النتيجة قبل أن تنقر. اشرح الفرق بكلماتك." }
+};
+function drawTeach() {
+  const el = document.getElementById("teachMethod");
+  if (!el) return;
+  const L = lang === "ar" ? "ar" : "en", T = TEACH;
+  el.innerHTML = `
+    <h3 class="sub-h">${T.h[L]}</h3>
+    <p class="tm-lead">${T.lead[L]}</p>
+    <div class="tm-grid">${T.steps.map((s, i) => `<article class="card tm-card"><span class="n">${i + 1}</span><h4>${s.t[L]}</h4><p>${s.d[L]}</p></article>`).join("")}</div>
+    <h3 class="tm-sub">${T.appsH[L]}</h3>
+    <p class="tm-note">${T.appsP[L]}</p>
+    <ul class="tm-apps">${T.apps.map(a => `<li><a href="${a.u}"${a.u.startsWith("#") ? "" : ' target="_blank" rel="noopener"'}>${a.n[L]}${a.u.startsWith("#") ? "" : " ↗"}</a>${a.d[L]}</li>`).join("")}</ul>
+    <h3 class="tm-sub">${T.chkH[L]}</h3>
+    <ul class="tm-checks">${T.chk.map(c => `<li>${c[L]}</li>`).join("")}</ul>
+    <p class="tm-part">${T.part[L]}</p>`;
 }
 
 /* ---------- Experience ---------- */
